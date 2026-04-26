@@ -1,0 +1,39 @@
+<%= form_with(model: task, class: "space-y-4", data: { turbo_frame: "_top" }) do |form| %>
+  <div>
+    <%= form.label :title,"ชื่องาน : "%>
+    <%= form.text_field :title, required:true, class:"border-2 border-gray-800 bg-gray-100 rounded shadow-[2px_2px_0px_0px] hover:-translate-y-1" %>
+    
+  </div>
+
+  <%unless task.new_record?%>
+  <div>
+    <% 
+      # เช็คว่างานนี้ "เลยกำหนดแล้ว" และ "ยังไม่เสร็จ" ใช่หรือไม่?
+      is_overdue = task.due_date.present? && task.due_date < Date.today && !task.completed 
+    %>
+
+    <% if is_overdue %>
+      <div class="mt-4 p-4 bg-red-50 border-2 border-red-500 rounded-xl shadow-[2px_2px_0px_0px_#ef4444]">
+        <p class="text-sm font-bold text-red-600 mb-0">
+          งานนี้เลยกำหนดแล้ว! <br>
+          คุณต้องเปลี่ยน "วันที่กำหนดส่ง" เป็นวันอื่น
+        </p>
+      </div>
+
+    <% else %>
+      <div class="flex items-center gap-2">
+        <%= form.check_box :completed, class: "w-5 h-5 text-green-600 rounded border-2 border-gray-800 focus:ring-green-500 cursor-pointer" %>
+        <%= form.label :completed, "ทำเสร็จแล้วใช่ไหม?", class: "text-sm font-bold text-gray-700 cursor-pointer mb-0" %>
+      </div>
+    <% end %>
+  </div>
+  <%end%>
+  <div>
+    <%= form.label :due_date, "กำหนดส่ง:"%>
+    <%= form.date_field :due_date,required:true, min:Date.today, class:"border-2 border-gray-800 bg-gray-100 rounded shadow-[2px_2px_0px_0px] hover:-translate-y-1"%>
+  </div>
+
+  <div>
+    <%= form.submit "บันทึกข้อมูล",class: "mt-2 inline-block text-white bg-green-500 rounded hover:bg-green-700 px-3 hover:-translate-y-1"%>
+  </div>
+<% end %>

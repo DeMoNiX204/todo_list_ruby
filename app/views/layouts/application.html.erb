@@ -24,6 +24,28 @@
   </head>
 
   <body>
+    <main class="container mx-auto mt-28 px-5 flex">
+      <% flash.each do |key, message| %>
+      <% 
+        # ถ้า key เป็น alert (ลบ/ผิดพลาด) ให้ใช้สีแดง, นอกนั้นใช้สีเขียว
+        bg_color = (key == "alert") ? "bg-red-500" : "bg-green-500" 
+      %>
+      
+      <div id="flash-<%= key %>" class="fixed top-10 left-1/2 transform -translate-x-1/2 <%= bg_color %> text-white px-6 py-3 rounded shadow-2xl z-50 flex items-center gap-2 transition-opacity duration-500">
+        <p class="mb-0 font-medium"><%= message %></p>
+      </div>
+
+      <script>
+        setTimeout(() => {
+          const flashElement = document.getElementById('flash-<%= key %>');
+          if (flashElement) {
+            flashElement.classList.add('opacity-0');
+            setTimeout(() => flashElement.remove(), 500);
+          }
+        }, 3000);
+      </script>
+    <% end %>
     <%= yield %>
+    </main>
   </body>
 </html>
