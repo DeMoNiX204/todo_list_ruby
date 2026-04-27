@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  # 1. กล่องฐานข้อมูล (Database)
+  db:
+    image: postgres:14-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+
+  # 2. กล่องแอปพลิเคชัน Rails ของเรา
+  web:
+    build: .
+    command: bash -c "rm -f tmp/pids/server.pid && bin/rails s -p 3000 -b '0.0.0.0'"
+    volumes:
+      - .:/rails
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    environment:
+      # ตั้งค่าให้ Rails รู้ว่าจะไปต่อฐานข้อมูลที่ไหน
+      DATABASE_URL: postgres://postgres:password@db:5432/todo_list_development
+
+volumes:
+  postgres_data:
